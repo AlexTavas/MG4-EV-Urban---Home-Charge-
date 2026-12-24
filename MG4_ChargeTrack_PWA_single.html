@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MG4 ChargeTrack">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>MG4 ChargeTrack — Trifásico 11 kW</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23090d16%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%2218%22%20opacity%3D%220.35%22/%3E%0A%20%20%3Cpath%20d%3D%22M155%20270%20L230%20345%20L370%20175%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%2242%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23090d16%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%2218%22%20opacity%3D%220.35%22/%3E%0A%20%20%3Cpath%20d%3D%22M155%20270%20L230%20345%20L370%20175%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%2242%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cockpit: {
+                            bg: '#090d16',
+                            card: '#111827',
+                            surface: '#1a2335',
+                            border: '#1f2937',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 9999px;
+            background: #1f2937;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #06b6d4;
+            margin-top: -7px;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.55);
+            border: 2px solid #090d16;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+        .slider-emerald::-webkit-slider-thumb {
+            background: #10b981 !important;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.55) !important;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.45)); }
+            50% { filter: drop-shadow(0 0 14px rgba(6, 182, 212, 0.8)); }
+        }
+        .charge-glow {
+            animation: pulseGlow 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#090d16]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="zap" class="w-5 h-5 text-slate-950 fill-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white leading-none">MG4 ChargeTrack</h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">MG4 Urban 2026 • 54 kWh LFP • Trifásico</p>
+                </div>
+            </div>
+            <div id="header-status-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>A carregar</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-28">
+
+        <!-- VIEW 1: MONITOR -->
+        <section id="view-monitor" class="space-y-4">
+
+            <!-- Setup Panel (Shown when NO active session) -->
+            <div id="charge-setup-panel" class="space-y-4">
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                            <i data-lucide="battery-charging" class="w-4 h-4 text-cyan-400"></i>
+                            Novo Carregamento
+                        </h2>
+                        <span class="text-[11px] px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold" id="setup-phase-badge">Trifásico • OBC 11 kW</span>
+                    </div>
+
+                    <!-- Initial SoC -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <label for="input-initial-soc" class="text-xs font-medium text-slate-400">% Inicial no Carro</label>
+                            <div class="text-2xl font-bold text-cyan-400 tabular-nums"><span id="label-initial-soc">20</span><span class="text-sm text-slate-400 ml-0.5">%</span></div>
+                        </div>
+                        <input id="input-initial-soc" type="range" min="0" max="95" value="20" class="w-full">
+                    </div>
+
+                    <!-- Target SoC + Quick Buttons -->
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <label for="input-target-soc" class="text-xs font-medium text-slate-400">Limite Alvo (%)</label>
+                            <div class="flex items-center gap-2">
+                                <span id="lfp-target-hint" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium">Ideal dia a dia</span>
+                                <div class="text-2xl font-bold text-emerald-400 tabular-nums"><span id="label-target-soc">80</span><span class="text-sm text-slate-400 ml-0.5">%</span></div>
+                            </div>
+                        </div>
+                        <input id="input-target-soc" type="range" min="50" max="100" value="80" class="w-full slider-emerald">
+                        <div class="flex items-center justify-end gap-1.5 mt-2">
+                            <button type="button" data-quick-soc="80" class="quick-soc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">80%</button>
+                            <button type="button" data-quick-soc="90" class="quick-soc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">90%</button>
+                            <button type="button" data-quick-soc="100" class="quick-soc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">100%</button>
+                        </div>
+                    </div>
+
+                    <!-- Phase Selector (Trifásico / Monofásico) -->
+                    <div>
+                        <label class="text-xs font-medium text-slate-400 block mb-2">Tipo de Rede / Carregador (Feyree)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-phase="3" class="phase-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300 flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i> Trifásico (3×230V)
+                            </button>
+                            <button type="button" data-phase="1" class="phase-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 flex items-center justify-center gap-1.5 transition">
+                                <i data-lucide="minus" class="w-3.5 h-3.5"></i> Monofásico (230V)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Amperage Selector -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-medium text-slate-400">Amperagem (Feyree)</label>
+                            <span id="obc-cap-warning" class="hidden text-[10px] text-amber-400 font-semibold flex items-center gap-1">
+                                <i data-lucide="alert-triangle" class="w-3 h-3"></i> Limitado pelo OBC (<span id="obc-cap-val">11,0</span> kW)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1" id="amperage-selector">
+                            <button type="button" data-amp="8" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">8A</button>
+                            <button type="button" data-amp="10" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">10A</button>
+                            <button type="button" data-amp="13" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">13A</button>
+                            <button type="button" data-amp="16" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300 transition">16A</button>
+                            <button type="button" data-amp="20" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">20A</button>
+                            <button type="button" data-amp="24" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">24A</button>
+                            <button type="button" data-amp="32" class="amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition">32A</button>
+                        </div>
+                    </div>
+
+                    <!-- Tariff Period Selector -->
+                    <div id="setup-tariff-period-wrap">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-medium text-slate-400">Tarifa Aplicada</label>
+                            <span class="text-[10px] text-slate-500">Editável em Definições</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2" id="bihoraria-buttons">
+                            <button type="button" data-period="vazio" class="period-btn py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 flex items-center justify-center gap-1.5">
+                                <i data-lucide="moon" class="w-3.5 h-3.5"></i> Vazio (<span id="setup-price-vazio">0,12</span>€)
+                            </button>
+                            <button type="button" data-period="fora" class="period-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 flex items-center justify-center gap-1.5">
+                                <i data-lucide="sun" class="w-3.5 h-3.5"></i> Fora Vazio (<span id="setup-price-fora">0,22</span>€)
+                            </button>
+                        </div>
+                        <div id="simples-badge" class="hidden py-2 px-3 rounded-xl text-xs font-semibold border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 flex items-center justify-center gap-1.5">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Tarifa Simples (<span id="setup-price-simples">0,18</span> €/kWh)
+                        </div>
+                    </div>
+
+                    <!-- Live Summary Card -->
+                    <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3.5 space-y-3">
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <p class="text-[10px] text-slate-400 uppercase font-medium">Tomada (Bruta)</p>
+                                <p class="text-sm font-bold text-white mt-0.5"><span id="preview-gross-kw">11,00</span> <span class="text-[10px] font-normal text-slate-400">kW</span></p>
+                                <p class="text-[10px] text-emerald-400 font-medium"><span id="preview-net-kw">10,01</span> kW úteis</p>
+                            </div>
+                            <div class="border-x border-slate-800">
+                                <p class="text-[10px] text-slate-400 uppercase font-medium">Tempo Est.</p>
+                                <p class="text-sm font-bold text-cyan-400 mt-0.5" id="preview-duration">3h 14m</p>
+                                <p class="text-[10px] text-slate-400">Fim: <span id="preview-eta" class="text-slate-200 font-semibold">--:--</span></p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 uppercase font-medium">Custo Est.</p>
+                                <p class="text-sm font-bold text-amber-400 mt-0.5" id="preview-cost">4,27 €</p>
+                                <p class="text-[10px] text-slate-400"><span id="preview-gross-kwh">35,6</span> kWh rede</p>
+                            </div>
+                        </div>
+
+                        <!-- Contracted Power Margin Bar -->
+                        <div class="pt-2.5 border-t border-slate-800/80">
+                            <div class="flex justify-between text-[10px] mb-1">
+                                <span class="text-slate-400">Uso da Potência Contratada (<span id="margin-contracted">20,70</span> kVA)</span>
+                                <span id="margin-status-text" class="text-emerald-400 font-semibold">Margem: 9,70 kVA livres</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="margin-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 53%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Optional Conditions -->
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label for="input-ambient-temp" class="text-[10px] font-medium text-slate-400 block mb-1">Temp. Amb. (°C)</label>
+                            <input id="input-ambient-temp" type="number" step="0.5" placeholder="ex: 15" class="w-full bg-[#090d16] border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label for="input-battery-temp" class="text-[10px] font-medium text-slate-400 block mb-1">Temp. Bat. (°C)</label>
+                            <input id="input-battery-temp" type="number" step="0.5" placeholder="opcional" class="w-full bg-[#090d16] border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label for="input-km-driven" class="text-[10px] font-medium text-slate-400 block mb-1">Km feitos</label>
+                            <input id="input-km-driven" type="number" step="1" placeholder="opcional" class="w-full bg-[#090d16] border border-slate-700/80 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button id="btn-start-charge" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                        <i data-lucide="play" class="w-4 h-4 fill-slate-950"></i>
+                        Iniciar Carregamento
+                    </button>
+                </div>
+
+                <!-- Persistence Reassurance Tip -->
+                <div class="bg-cockpit-card/60 border border-slate-800/80 rounded-xl p-3 flex items-start gap-2.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        <strong class="text-slate-200">Sessão persistente:</strong> Pode fechar o separador ou o browser. Ao voltar a abrir, a app compara a hora atual com a hora de início e recalcula tudo automaticamente.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Active Session Dashboard -->
+            <div id="charge-active-panel" class="hidden space-y-4">
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-40 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="flex items-center justify-between mb-2 relative">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                            Sessão em Curso
+                        </span>
+                        <span id="active-amp-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 font-medium border border-slate-700">3F • 16A • 11,0 kW</span>
+                    </div>
+
+                    <!-- Circular SVG Gauge -->
+                    <div class="flex justify-center my-3 relative">
+                        <div class="relative w-48 h-48 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" stroke="#1f2937" stroke-width="10" fill="none"></circle>
+                                <circle id="active-gauge-circle" class="charge-glow transition-all duration-700" cx="60" cy="60" r="52" stroke="url(#chargeGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="326.72" stroke-dashoffset="163.36"></circle>
+                                <defs>
+                                    <linearGradient id="chargeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#06b6d4"/>
+                                        <stop offset="100%" stop-color="#10b981"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">Estimado</span>
+                                <div class="text-4xl font-extrabold text-white tracking-tight tabular-nums leading-none mt-1">
+                                    <span id="active-current-soc">20,0</span><span class="text-lg font-semibold text-emerald-400">%</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+                                    <span id="active-init-soc">20%</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3 text-slate-500"></i>
+                                    <span id="active-target-soc" class="text-emerald-400 font-semibold">80%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Linear Session Progress -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+                            <span>Progresso do objetivo</span>
+                            <span id="active-progress-pct" class="text-emerald-400 font-semibold">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="active-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Target Reached Banner -->
+                    <div id="active-reached-banner" class="hidden mb-4 bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 flex items-center gap-2.5 text-emerald-300 text-xs font-semibold">
+                        <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 text-emerald-400"></i>
+                        <span>Limite alvo atingido! Pode desligar o carregador e guardar a sessão.</span>
+                    </div>
+
+                    <!-- Live Metrics Grid -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-4">
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3 h-3 text-cyan-400"></i> Tempo Decorrido
+                            </p>
+                            <p id="active-elapsed" class="text-lg font-bold text-white tabular-nums mt-0.5">0h 00m</p>
+                        </div>
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="hourglass" class="w-3 h-3 text-emerald-400"></i> Tempo Restante
+                            </p>
+                            <p id="active-remaining" class="text-lg font-bold text-emerald-400 tabular-nums mt-0.5">--h --m</p>
+                        </div>
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="alarm-clock" class="w-3 h-3 text-amber-400"></i> Hora de Fim (ETA)
+                            </p>
+                            <p id="active-eta" class="text-lg font-bold text-amber-400 tabular-nums mt-0.5">--:--</p>
+                        </div>
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="gauge" class="w-3 h-3 text-cyan-400"></i> Velocidade Útil
+                            </p>
+                            <p class="text-lg font-bold text-white tabular-nums mt-0.5"><span id="active-net-kw">10,01</span> <span class="text-xs font-normal text-slate-400">kW</span></p>
+                            <p class="text-[10px] text-slate-400">~<span id="active-kmh">67</span> km/h est.</p>
+                        </div>
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="zap" class="w-3 h-3 text-cyan-400"></i> Energia Adicionada
+                            </p>
+                            <p class="text-base font-bold text-white tabular-nums mt-0.5"><span id="active-gross-kwh">0,00</span> <span class="text-xs font-normal text-slate-400">kWh rede</span></p>
+                            <p class="text-[10px] text-slate-400"><span id="active-net-kwh">0,00</span> kWh na bateria</p>
+                        </div>
+                        <div class="bg-[#090d16]/85 border border-slate-800 rounded-xl p-3">
+                            <p class="text-[10px] text-slate-400 uppercase font-medium flex items-center gap-1">
+                                <i data-lucide="euro" class="w-3 h-3 text-emerald-400"></i> Custo Atual
+                            </p>
+                            <p id="active-current-cost" class="text-base font-bold text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
+                            <p class="text-[10px] text-slate-400">Alvo: <span id="active-total-cost" class="text-slate-300">0,00 €</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Alarm / Reminder Action Row -->
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button id="btn-download-ics" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            Criar Alarme (.ics)
+                        </button>
+                        <button id="btn-copy-eta" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            Copiar Hora de Fim
+                        </button>
+                    </div>
+
+                    <!-- Finish / Cancel Buttons -->
+                    <div class="grid grid-cols-1 gap-2">
+                        <button id="btn-open-finish-modal" type="button" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            Terminar e Guardar no Histórico
+                        </button>
+                        <button id="btn-cancel-session" type="button" class="w-full py-2.5 rounded-xl bg-transparent hover:bg-rose-500/10 border border-slate-800 hover:border-rose-500/30 text-slate-400 hover:text-rose-400 text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Cancelar Sessão
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: HISTÓRICO -->
+        <section id="view-history" class="hidden space-y-4">
+            <!-- Summary KPIs -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-medium">Custo Total</p>
+                    <p id="kpi-total-cost" class="text-2xl font-bold text-emerald-400 tabular-nums mt-0.5">0,00 €</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Este mês: <span id="kpi-month-cost" class="text-slate-300">0,00 €</span></p>
+                </div>
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-medium">Energia Rede</p>
+                    <p class="text-2xl font-bold text-cyan-400 tabular-nums mt-0.5"><span id="kpi-total-kwh">0,0</span> <span class="text-xs font-normal text-slate-400">kWh</span></p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Este mês: <span id="kpi-month-kwh" class="text-slate-300">0,0</span> kWh</p>
+                </div>
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-medium">Total Sessões</p>
+                    <p id="kpi-total-sessions" class="text-2xl font-bold text-white tabular-nums mt-0.5">0</p>
+                </div>
+                <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5">
+                    <p class="text-[11px] text-slate-400 font-medium">Custo Médio / 100 km</p>
+                    <p id="kpi-cost-per-100km" class="text-2xl font-bold text-amber-400 tabular-nums mt-0.5">—</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5" id="kpi-cost-per-100km-sub">Est. 15 kWh/100 km</p>
+                </div>
+            </div>
+
+            <!-- Simple SVG Bar Chart -->
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-cyan-400"></i>
+                        Últimas Sessões (Custo €)
+                    </h3>
+                    <span class="text-[10px] text-slate-500">Máx. 7 recentes</span>
+                </div>
+                <div id="history-chart" class="h-32 flex items-end justify-around gap-2 pt-4 pb-1 px-1">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Backup Controls -->
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5 flex flex-wrap gap-2 justify-between items-center">
+                <span class="text-xs font-semibold text-slate-300">Cópia de Segurança</span>
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-export-csv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i> CSV
+                    </button>
+                    <button id="btn-export-json" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> JSON
+                    </button>
+                    <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i> Importar
+                        <input id="input-import-json" type="file" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- History List -->
+            <div id="history-list" class="space-y-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 3: DICAS LFP -->
+        <section id="view-tips" class="hidden space-y-3">
+            <div class="bg-gradient-to-br from-cyan-500/15 to-emerald-500/10 border border-cyan-500/30 rounded-2xl p-4">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+                    Otimização MG4 EV Urban (54 kWh LFP • 11 kW)
+                </h2>
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Dicas práticas pensadas para a bateria LFP do seu MG4 e para o carregamento doméstico trifásico a 16A com o carregador Feyree.
+                </p>
+            </div>
+
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 space-y-2">
+                <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+                    <i data-lucide="battery-full" class="w-4 h-4"></i>
+                    Calibração LFP (80% diário vs 100%)
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    As baterias <strong>LFP</strong> toleram muito bem cargas até <strong>100%</strong>. No dia a dia pode parar nos <strong>80%</strong> para maior longevidade, mas carregue até <strong>100% a cada 1 a 2 semanas</strong> para permitir que o BMS equilibre as células e mantenha a estimativa de autonomia rigorosa.
+                </p>
+            </div>
+
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 space-y-2">
+                <div class="flex items-center gap-2 text-cyan-400 font-semibold text-sm">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    Vantagem dos 16A Trifásicos (11 kW)
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Carregar a <strong>11 kW trifásicos</strong> é mais eficiente do que a 10A monofásico (2,3 kW). Como o carro fica menos horas "acordado" com bombas e eletrónica de gestão ligada, as perdas AC→DC ficam mais baixas (normalmente ~<strong>7% a 10%</strong>).
+                </p>
+            </div>
+
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 space-y-2">
+                <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm">
+                    <i data-lucide="thermometer" class="w-4 h-4"></i>
+                    Temperatura e Pré-condicionamento
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    Em noites frias (&lt;8 °C), a bateria LFP pode desviar energia para aquecimento interno. Se possível, inicie o carregamento logo após chegar a casa (com a bateria ainda morna). Antes de viajar no inverno, pré-aqueça o habitáculo com o carro ainda ligado à corrente.
+                </p>
+            </div>
+
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 space-y-2">
+                <div class="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+                    <i data-lucide="gauge" class="w-4 h-4"></i>
+                    Gestão dos 20,70 kVA Contratados
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    A 16A trifásico (~11 kW), ainda dispõe de cerca de <strong>9,7 kVA livres</strong> na instalação. Em horário de vazio (noite), pode carregar a 11 kW com toda a tranquilidade sem disparar o disjuntor, mesmo com frigorífico, termoacumulador ou máquina de lavar.
+                </p>
+            </div>
+        </section>
+
+        <!-- VIEW 4: DEFINIÇÕES -->
+        <section id="view-settings" class="hidden space-y-4">
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 sm:p-5 space-y-4">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+                    Especificações Técnicas
+                </h2>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-battery-cap" class="text-xs font-medium text-slate-400 block mb-1">Bateria Útil (kWh)</label>
+                        <input id="set-battery-cap" type="number" step="0.1" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label for="set-max-obc" class="text-xs font-medium text-slate-400 block mb-1">Limite OBC (kW)</label>
+                        <input id="set-max-obc" type="number" step="0.1" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label for="set-default-phase" class="text-xs font-medium text-slate-400 block mb-1">Rede Padrão</label>
+                        <select id="set-default-phase" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            <option value="3">Trifásico (3×230V)</option>
+                            <option value="1">Monofásico (230V)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="set-default-amp" class="text-xs font-medium text-slate-400 block mb-1">Amperagem Padrão</label>
+                        <select id="set-default-amp" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                            <option value="8">8A</option>
+                            <option value="10">10A</option>
+                            <option value="13">13A</option>
+                            <option value="16">16A (11 kW 3F)</option>
+                            <option value="20">20A</option>
+                            <option value="24">24A</option>
+                            <option value="32">32A</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="set-contracted-kva" class="text-xs font-medium text-slate-400 block mb-1">Pot. Contratada (kVA)</label>
+                        <input id="set-contracted-kva" type="number" step="0.01" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label for="set-avg-consumption" class="text-xs font-medium text-slate-400 block mb-1">Consumo Est. (kWh/100)</label>
+                        <input id="set-avg-consumption" type="number" step="0.5" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <!-- AC Loss Slider -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="set-ac-loss" class="text-xs font-medium text-slate-400">Perdas de Carregamento AC→DC</label>
+                        <span class="text-xs font-bold text-cyan-400"><span id="label-set-ac-loss">9</span>%</span>
+                    </div>
+                    <input id="set-ac-loss" type="range" min="5" max="15" step="0.5" value="9" class="w-full">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>5% (Ótimo)</span>
+                        <span>9% (Padrão 11 kW)</span>
+                        <span>15% (Frio/Baixa A)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-4 sm:p-5 space-y-4">
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-4 h-4 text-amber-400"></i>
+                    Tarifa de Eletricidade
+                </h2>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-tariff="bihoraria" class="tariff-type-btn py-2.5 rounded-xl text-xs font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300">Bi-horária</button>
+                    <button type="button" data-tariff="simples" class="tariff-type-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300">Simples</button>
+                </div>
+
+                <div id="set-bihoraria-wrap" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-price-vazio" class="text-xs font-medium text-slate-400 block mb-1">Vazio (€/kWh)</label>
+                        <input id="set-price-vazio" type="number" step="0.001" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label for="set-price-fora" class="text-xs font-medium text-slate-400 block mb-1">Fora Vazio (€/kWh)</label>
+                        <input id="set-price-fora" type="number" step="0.001" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    </div>
+                </div>
+
+                <div id="set-simples-wrap" class="hidden">
+                    <label for="set-price-simples" class="text-xs font-medium text-slate-400 block mb-1">Preço Simples (€/kWh)</label>
+                    <input id="set-price-simples" type="number" step="0.001" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+
+                <button id="btn-save-settings" type="button" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">
+                    Guardar Definições
+                </button>
+            </div>
+
+            <div class="bg-cockpit-card border border-rose-500/20 rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-rose-400">Limpar Histórico</p>
+                    <p class="text-[10px] text-slate-400">Remove todos os carregamentos guardados.</p>
+                </div>
+                <button id="btn-clear-history" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+                    Limpar
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#090d16]/95 backdrop-blur-lg border-t border-slate-800/90 px-2">
+        <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+            <button type="button" data-tab="monitor" class="nav-btn flex flex-col items-center justify-center gap-1 text-cyan-400">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Monitor</span>
+            </button>
+            <button type="button" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Histórico</span>
+            </button>
+            <button type="button" data-tab="tips" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200">
+                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Dicas LFP</span>
+            </button>
+            <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-200">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Definições</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Finish Session Modal -->
+    <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="w-full max-w-md bg-cockpit-card border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Terminar e Guardar Sessão</h3>
+                <button type="button" id="btn-close-finish-modal" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400">
+                Ajuste com a leitura real do ecrã do MG4 ou da app Tuya/Feyree para calibrar os seus custos e histórico.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="finish-final-soc" class="text-xs font-medium text-slate-400 block mb-1">% Final Real</label>
+                    <input id="finish-final-soc" type="number" step="0.5" min="1" max="100" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="finish-gross-kwh" class="text-xs font-medium text-slate-400 block mb-1">kWh Rede (Feyree)</label>
+                    <input id="finish-gross-kwh" type="number" step="0.01" min="0" class="w-full bg-[#090d16] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btn-cancel-finish-modal" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Voltar</button>
+                <button type="button" id="btn-confirm-save-session" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-cockpit-card border border-slate-700 rounded-2xl p-5 shadow-2xl space-y-4">
+            <h3 id="confirm-title" class="text-sm font-bold text-white">Confirmar ação</h3>
+            <p id="confirm-message" class="text-xs text-slate-400 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button id="btn-confirm-no" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Cancelar</button>
+                <button id="btn-confirm-yes" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+        <div class="px-4 py-2.5 rounded-full bg-slate-800/95 border border-slate-700 text-white text-xs font-semibold shadow-xl flex items-center gap-2 backdrop-blur-md">
+            <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i>
+            <span id="toast-text">Mensagem</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEYS = {
+            SETTINGS: 'mg4_chargetrack_settings_v2',
+            ACTIVE: 'mg4_chargetrack_active_v2',
+            HISTORY: 'mg4_chargetrack_history_v2'
+        };
+
+        const DEFAULT_SETTINGS = {
+            batteryCapacity: 54.0,
+            maxObcKw: 11.0,
+            defaultPhase: 3,
+            defaultAmperage: 16,
+            contractedKva: 20.70,
+            avgConsumptionKwh100: 15.0,
+            acLossPct: 9.0,
+            tariffType: 'bihoraria', // 'bihoraria' | 'simples'
+            priceVazio: 0.12,
+            priceFora: 0.22,
+            priceSimples: 0.18
+        };
+
+        let settings = loadJSON(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+        let activeSession = loadJSONRaw(STORAGE_KEYS.ACTIVE, null);
+        let historyList = loadArray(STORAGE_KEYS.HISTORY);
+
+        let setupPhase = settings.defaultPhase || 3;
+        let setupAmperage = settings.defaultAmperage || 16;
+        let setupTariffPeriod = 'vazio';
+        let activeInterval = null;
+        let confirmCallback = null;
+
+        function loadJSON(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
+            } catch {
+                return { ...fallback };
+            }
+        }
+        function loadJSONRaw(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+        function loadArray(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+        function saveJSON(key, val) {
+            localStorage.setItem(key, JSON.stringify(val));
+        }
+
+        function fmtNum(num, dec = 2) {
+            return Number(num).toFixed(dec).replace('.', ',');
+        }
+        function fmtCurrency(num) {
+            return `${fmtNum(num, 2)} €`;
+        }
+        function fmtDuration(ms) {
+            if (ms <= 0) return '0h 00m';
+            const totalMin = Math.round(ms / 60000);
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            return `${h}h ${String(m).padStart(2, '0')}m`;
+        }
+        function fmtTimeHHMM(date) {
+            return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+        function getUnitPrice(tariffType, period) {
+            if (tariffType === 'bihoraria') {
+                return period === 'vazio' ? Number(settings.priceVazio) : Number(settings.priceFora);
+            }
+            return Number(settings.priceSimples);
+        }
+
+        // Power Calculation (3-phase / 1-phase capped at OBC max)
+        function calcPower(phase, amperage, maxObcKw, acLossPct) {
+            const rawGrossKw = (phase * 230 * amperage) / 1000;
+            const grossKw = Math.min(rawGrossKw, maxObcKw);
+            const isCapped = rawGrossKw > maxObcKw + 0.05;
+            const effFactor = 1 - (acLossPct / 100);
+            const netKw = grossKw * effFactor;
+            return { rawGrossKw, grossKw, isCapped, netKw, effFactor };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function openConfirm(title, message, onYes) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onYes;
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function switchTab(tabId) {
+            ['monitor', 'history', 'tips', 'settings'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tabId);
+            });
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.classList.toggle('text-cyan-400', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+            });
+            if (tabId === 'history') renderHistory();
+            if (tabId === 'settings') populateSettingsForm();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateSetupPreview() {
+            const initSoC = Number(document.getElementById('input-initial-soc').value);
+            let targetSoC = Number(document.getElementById('input-target-soc').value);
+            if (targetSoC <= initSoC) {
+                targetSoC = Math.min(100, initSoC + 5);
+                document.getElementById('input-target-soc').value = targetSoC;
+            }
+
+            document.getElementById('label-initial-soc').textContent = initSoC;
+            document.getElementById('label-target-soc').textContent = targetSoC;
+
+            // Quick SoC button active styling
+            document.querySelectorAll('.quick-soc-btn').forEach(btn => {
+                const active = Number(btn.dataset.quickSoc) === targetSoC;
+                btn.className = active
+                    ? 'quick-soc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'quick-soc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+            });
+
+            const hint = document.getElementById('lfp-target-hint');
+            if (targetSoC === 100) {
+                hint.textContent = 'Calibração LFP';
+                hint.className = 'text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-medium';
+            } else if (targetSoC <= 85) {
+                hint.textContent = 'Ideal dia a dia';
+                hint.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-medium';
+            } else {
+                hint.textContent = 'Viagem longa';
+                hint.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-medium';
+            }
+
+            const p = calcPower(setupPhase, setupAmperage, settings.maxObcKw, settings.acLossPct);
+            const neededNetKwh = ((targetSoC - initSoC) / 100) * settings.batteryCapacity;
+            const neededGrossKwh = neededNetKwh / p.effFactor;
+            const durationMs = (neededNetKwh / p.netKw) * 3600000;
+            const etaDate = new Date(Date.now() + durationMs);
+            const unitPrice = getUnitPrice(settings.tariffType, setupTariffPeriod);
+            const cost = neededGrossKwh * unitPrice;
+
+            document.getElementById('setup-phase-badge').textContent = `${setupPhase === 3 ? 'Trifásico' : 'Monofásico'} • OBC ${fmtNum(settings.maxObcKw, 1)} kW`;
+            document.getElementById('obc-cap-warning').classList.toggle('hidden', !p.isCapped);
+            document.getElementById('obc-cap-val').textContent = fmtNum(settings.maxObcKw, 1);
+
+            document.getElementById('preview-gross-kw').textContent = fmtNum(p.grossKw, 2);
+            document.getElementById('preview-net-kw').textContent = fmtNum(p.netKw, 2);
+            document.getElementById('preview-duration').textContent = fmtDuration(durationMs);
+            document.getElementById('preview-eta').textContent = fmtTimeHHMM(etaDate);
+            document.getElementById('preview-cost').textContent = fmtCurrency(cost);
+            document.getElementById('preview-gross-kwh').textContent = fmtNum(neededGrossKwh, 1);
+
+            // Margin warning vs contracted kVA
+            const margin = settings.contractedKva - p.grossKw;
+            const pctUsed = Math.min(100, (p.grossKw / settings.contractedKva) * 100);
+            document.getElementById('margin-contracted').textContent = fmtNum(settings.contractedKva, 2);
+            const marginText = document.getElementById('margin-status-text');
+            const marginBar = document.getElementById('margin-bar');
+            marginBar.style.width = `${pctUsed}%`;
+
+            if (margin >= 5) {
+                marginText.textContent = `Margem: ${fmtNum(margin, 2)} kVA livres`;
+                marginText.className = 'text-emerald-400 font-semibold';
+                marginBar.className = 'h-full bg-gradient-to-r from-cyan-500 to-emerald-500 rounded-full transition-all duration-300';
+            } else if (margin >= 0) {
+                marginText.textContent = `Atenção: só ${fmtNum(margin, 2)} kVA livres`;
+                marginText.className = 'text-amber-400 font-semibold';
+                marginBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+            } else {
+                marginText.textContent = `Excede potência contratada!`;
+                marginText.className = 'text-rose-400 font-semibold';
+                marginBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+            }
+
+            // Tariff toggle visibility
+            const isBi = settings.tariffType === 'bihoraria';
+            document.getElementById('bihoraria-buttons').classList.toggle('hidden', !isBi);
+            document.getElementById('simples-badge').classList.toggle('hidden', isBi);
+            document.getElementById('setup-price-vazio').textContent = fmtNum(settings.priceVazio, 2);
+            document.getElementById('setup-price-fora').textContent = fmtNum(settings.priceFora, 2);
+            document.getElementById('setup-price-simples').textContent = fmtNum(settings.priceSimples, 2);
+        }
+
+        function setPhaseButtons(phase) {
+            setupPhase = Number(phase);
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                const active = Number(btn.dataset.phase) === setupPhase;
+                btn.className = active
+                    ? 'phase-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300 flex items-center justify-center gap-1.5 transition'
+                    : 'phase-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 flex items-center justify-center gap-1.5 transition';
+            });
+            updateSetupPreview();
+        }
+
+        function setAmperageButtons(amp) {
+            setupAmperage = Number(amp);
+            document.querySelectorAll('.amp-btn').forEach(btn => {
+                const active = Number(btn.dataset.amp) === setupAmperage;
+                btn.className = active
+                    ? 'amp-btn py-2 rounded-lg text-[11px] font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300 transition'
+                    : 'amp-btn py-2 rounded-lg text-[11px] font-semibold border border-slate-700/80 bg-slate-800/50 text-slate-300 transition';
+            });
+            updateSetupPreview();
+        }
+
+        function setTariffPeriodButtons(period) {
+            setupTariffPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                const active = btn.dataset.period === period;
+                if (active) {
+                    btn.className = period === 'vazio'
+                        ? 'period-btn py-2 px-3 rounded-xl text-xs font-semibold border border-emerald-500 bg-emerald-500/20 text-emerald-300 flex items-center justify-center gap-1.5'
+                        : 'period-btn py-2 px-3 rounded-xl text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 flex items-center justify-center gap-1.5';
+                } else {
+                    btn.className = 'period-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 flex items-center justify-center gap-1.5';
+                }
+            });
+            updateSetupPreview();
+        }
+
+        function startCharge() {
+            const initialSoC = Number(document.getElementById('input-initial-soc').value);
+            const targetSoC = Number(document.getElementById('input-target-soc').value);
+            const ambientTemp = document.getElementById('input-ambient-temp').value;
+            const batteryTemp = document.getElementById('input-battery-temp').value;
+            const kmDriven = document.getElementById('input-km-driven').value;
+
+            activeSession = {
+                startTime: Date.now(),
+                initialSoC,
+                targetSoC,
+                phase: setupPhase,
+                amperage: setupAmperage,
+                maxObcKw: settings.maxObcKw,
+                acLossPct: settings.acLossPct,
+                batteryCapacity: settings.batteryCapacity,
+                tariffType: settings.tariffType,
+                tariffPeriod: setupTariffPeriod,
+                unitPrice: getUnitPrice(settings.tariffType, setupTariffPeriod),
+                ambientTemp: ambientTemp !== '' ? Number(ambientTemp) : null,
+                batteryTemp: batteryTemp !== '' ? Number(batteryTemp) : null,
+                kmDriven: kmDriven !== '' ? Number(kmDriven) : null
+            };
+            saveJSON(STORAGE_KEYS.ACTIVE, activeSession);
+            renderMonitorView();
+            showToast('Carregamento trifásico iniciado!');
+        }
+
+        function computeActiveMetrics(session) {
+            const now = Date.now();
+            const elapsedMs = Math.max(0, now - session.startTime);
+            const elapsedHours = elapsedMs / 3600000;
+            const p = calcPower(session.phase || 3, session.amperage, session.maxObcKw || 11, session.acLossPct);
+
+            const neededNetKwh = ((session.targetSoC - session.initialSoC) / 100) * session.batteryCapacity;
+            const totalGrossKwh = neededNetKwh / p.effFactor;
+            const totalDurationMs = (neededNetKwh / p.netKw) * 3600000;
+
+            const rawNetKwhAdded = elapsedHours * p.netKw;
+            const maxNetKwh = ((100 - session.initialSoC) / 100) * session.batteryCapacity;
+            const netKwhAdded = Math.min(rawNetKwhAdded, maxNetKwh);
+            const currentSoC = Math.min(100, session.initialSoC + (netKwhAdded / session.batteryCapacity) * 100);
+            const currentGrossKwh = netKwhAdded / p.effFactor;
+            const currentCost = currentGrossKwh * session.unitPrice;
+            const totalTargetCost = totalGrossKwh * session.unitPrice;
+
+            const remainingMs = Math.max(0, totalDurationMs - elapsedMs);
+            const etaDate = new Date(session.startTime + totalDurationMs);
+            const reachedTarget = currentSoC >= session.targetSoC - 0.01;
+            const progressPct = Math.min(100, Math.max(0, ((currentSoC - session.initialSoC) / (session.targetSoC - session.initialSoC)) * 100));
+            const kmPerHour = (p.netKw / (settings.avgConsumptionKwh100 || 15)) * 100;
+
+            return {
+                elapsedMs,
+                remainingMs,
+                etaDate,
+                grossKw: p.grossKw,
+                netKw: p.netKw,
+                currentSoC,
+                netKwhAdded,
+                currentGrossKwh,
+                currentCost,
+                totalTargetCost,
+                reachedTarget,
+                progressPct,
+                kmPerHour
+            };
+        }
+
+        function renderActiveTick() {
+            if (!activeSession) return;
+            const m = computeActiveMetrics(activeSession);
+
+            document.getElementById('active-amp-badge').textContent = `${activeSession.phase}F • ${activeSession.amperage}A • ${fmtNum(m.grossKw, 1)} kW`;
+            document.getElementById('active-current-soc').textContent = fmtNum(m.currentSoC, 1);
+            document.getElementById('active-init-soc').textContent = `${activeSession.initialSoC}%`;
+            document.getElementById('active-target-soc').textContent = `${activeSession.targetSoC}%`;
+
+            const circumference = 2 * Math.PI * 52;
+            const offset = circumference - (Math.min(100, m.currentSoC) / 100) * circumference;
+            document.getElementById('active-gauge-circle').style.strokeDashoffset = offset;
+
+            document.getElementById('active-progress-pct').textContent = `${Math.round(m.progressPct)}%`;
+            document.getElementById('active-progress-bar').style.width = `${m.progressPct}%`;
+
+            document.getElementById('active-elapsed').textContent = fmtDuration(m.elapsedMs);
+            document.getElementById('active-remaining').textContent = m.reachedTarget ? 'Concluído' : fmtDuration(m.remainingMs);
+            document.getElementById('active-eta').textContent = fmtTimeHHMM(m.etaDate);
+            document.getElementById('active-net-kw').textContent = fmtNum(m.netKw, 2);
+            document.getElementById('active-kmh').textContent = Math.round(m.kmPerHour);
+            document.getElementById('active-gross-kwh').textContent = fmtNum(m.currentGrossKwh, 2);
+            document.getElementById('active-net-kwh').textContent = fmtNum(m.netKwhAdded, 2);
+            document.getElementById('active-current-cost').textContent = fmtCurrency(m.currentCost);
+            document.getElementById('active-total-cost').textContent = fmtCurrency(m.totalTargetCost);
+            document.getElementById('active-reached-banner').classList.toggle('hidden', !m.reachedTarget);
+        }
+
+        function renderMonitorView() {
+            const isCharging = !!activeSession;
+            document.getElementById('charge-setup-panel').classList.toggle('hidden', isCharging);
+            document.getElementById('charge-active-panel').classList.toggle('hidden', !isCharging);
+            const badge = document.getElementById('header-status-badge');
+            badge.classList.toggle('hidden', !isCharging);
+            badge.classList.toggle('flex', isCharging);
+
+            if (activeInterval) {
+                clearInterval(activeInterval);
+                activeInterval = null;
+            }
+            if (isCharging) {
+                renderActiveTick();
+                activeInterval = setInterval(renderActiveTick, 10000);
+            } else {
+                updateSetupPreview();
+            }
+        }
+
+        // Download .ICS Calendar Alarm (with 5-min and 0-min VALARM)
+        function downloadICS() {
+            if (!activeSession) return;
+            const m = computeActiveMetrics(activeSession);
+            const start = m.etaDate;
+            const end = new Date(start.getTime() + 15 * 60000);
+
+            const fmtICS = (d) => {
+                const pad = n => String(n).padStart(2, '0');
+                return `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+            };
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//MG4 ChargeTrack//PT',
+                'BEGIN:VEVENT',
+                `UID:mg4-charge-${Date.now()}@chargetrack`,
+                `DTSTAMP:${fmtICS(new Date())}`,
+                `DTSTART:${fmtICS(start)}`,
+                `DTEND:${fmtICS(end)}`,
+                `SUMMARY:MG4 EV — ${activeSession.targetSoC}% Atingidos!`,
+                `DESCRIPTION:Carregamento em casa (${activeSession.phase}F ${activeSession.amperage}A) concluído (estimado). Custo: ${fmtCurrency(m.totalTargetCost)}.`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT5M',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:Faltam ~5 minutos para o MG4 atingir ${activeSession.targetSoC}%!`,
+                'END:VALARM',
+                'BEGIN:VALARM',
+                'TRIGGER:-PT0M',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:MG4 EV atingiu os ${activeSession.targetSoC}%! Pode desligar o carregador.`,
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MG4_Alarme_${activeSession.targetSoC}pct.ics`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Alarme .ics descarregado! (aviso 5m + 0m)');
+        }
+
+        function copyETA() {
+            if (!activeSession) return;
+            const m = computeActiveMetrics(activeSession);
+            const timeStr = fmtTimeHHMM(m.etaDate);
+            const textarea = document.createElement('textarea');
+            textarea.value = timeStr;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Hora de fim copiada: ${timeStr}`);
+            } catch {
+                showToast(`Hora prevista: ${timeStr}`);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openFinishModal() {
+            if (!activeSession) return;
+            const m = computeActiveMetrics(activeSession);
+            document.getElementById('finish-final-soc').value = Number(m.currentSoC.toFixed(1));
+            document.getElementById('finish-gross-kwh').value = Number(m.currentGrossKwh.toFixed(2));
+            document.getElementById('modal-finish').classList.remove('hidden');
+        }
+
+        function confirmSaveSession() {
+            if (!activeSession) return;
+            const m = computeActiveMetrics(activeSession);
+            const finalSoC = Math.min(100, Math.max(activeSession.initialSoC, Number(document.getElementById('finish-final-soc').value)));
+            const grossKwh = Math.max(0, Number(document.getElementById('finish-gross-kwh').value));
+            const netKwh = ((finalSoC - activeSession.initialSoC) / 100) * activeSession.batteryCapacity;
+            const cost = grossKwh * activeSession.unitPrice;
+
+            const record = {
+                id: 'sess_' + Date.now(),
+                date: new Date().toISOString(),
+                startTime: activeSession.startTime,
+                endTime: Date.now(),
+                durationMs: m.elapsedMs,
+                initialSoC: activeSession.initialSoC,
+                finalSoC,
+                phase: activeSession.phase,
+                amperage: activeSession.amperage,
+                grossKw: m.grossKw,
+                grossKwh,
+                netKwh,
+                cost,
+                unitPrice: activeSession.unitPrice,
+                tariffType: activeSession.tariffType,
+                tariffPeriod: activeSession.tariffPeriod,
+                ambientTemp: activeSession.ambientTemp,
+                batteryTemp: activeSession.batteryTemp,
+                kmDriven: activeSession.kmDriven
+            };
+
+            historyList.unshift(record);
+            saveJSON(STORAGE_KEYS.HISTORY, historyList);
+            localStorage.removeItem(STORAGE_KEYS.ACTIVE);
+            activeSession = null;
+            document.getElementById('modal-finish').classList.add('hidden');
+            renderMonitorView();
+            showToast('Sessão guardada no histórico!');
+            switchTab('history');
+        }
+
+        function renderHistory() {
+            const now = new Date();
+            let totalCost = 0, totalKwh = 0, monthCost = 0, monthKwh = 0;
+            let totalKm = 0, costWithKm = 0;
+
+            historyList.forEach(s => {
+                totalCost += Number(s.cost || 0);
+                totalKwh += Number(s.grossKwh || 0);
+                const d = new Date(s.date);
+                if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) {
+                    monthCost += Number(s.cost || 0);
+                    monthKwh += Number(s.grossKwh || 0);
+                }
+                if (s.kmDriven && s.kmDriven > 0) {
+                    totalKm += Number(s.kmDriven);
+                    costWithKm += Number(s.cost || 0);
+                }
+            });
+
+            document.getElementById('kpi-total-cost').textContent = fmtCurrency(totalCost);
+            document.getElementById('kpi-month-cost').textContent = fmtCurrency(monthCost);
+            document.getElementById('kpi-total-kwh').textContent = fmtNum(totalKwh, 1);
+            document.getElementById('kpi-month-kwh').textContent = fmtNum(monthKwh, 1);
+            document.getElementById('kpi-total-sessions').textContent = historyList.length;
+
+            if (totalKm > 0) {
+                document.getElementById('kpi-cost-per-100km').textContent = fmtCurrency((costWithKm / totalKm) * 100);
+                document.getElementById('kpi-cost-per-100km-sub').textContent = `Real (${totalKm} km)`;
+            } else if (totalKwh > 0) {
+                const avgPrice = totalCost / totalKwh;
+                const estCost100 = avgPrice * (settings.avgConsumptionKwh100 || 15);
+                document.getElementById('kpi-cost-per-100km').textContent = fmtCurrency(estCost100);
+                document.getElementById('kpi-cost-per-100km-sub').textContent = `Est. ${settings.avgConsumptionKwh100} kWh/100`;
+            } else {
+                document.getElementById('kpi-cost-per-100km').textContent = '—';
+                document.getElementById('kpi-cost-per-100km-sub').textContent = `Est. ${settings.avgConsumptionKwh100} kWh/100`;
+            }
+
+            // Simple Bar Chart (last 7 sessions)
+            const chartEl = document.getElementById('history-chart');
+            const recent = historyList.slice(0, 7).reverse();
+            if (recent.length === 0) {
+                chartEl.innerHTML = `<p class="text-xs text-slate-500 m-auto">Sem dados para gráfico</p>`;
+            } else {
+                const maxCost = Math.max(...recent.map(r => r.cost), 1);
+                chartEl.innerHTML = recent.map(r => {
+                    const pct = Math.max(8, (r.cost / maxCost) * 100);
+                    const lbl = new Date(r.date).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
+                    return `
+                        <div class="flex-1 flex flex-col items-center h-full justify-end gap-1">
+                            <span class="text-[9px] text-emerald-400 font-semibold">${fmtNum(r.cost, 1)}€</span>
+                            <div class="w-full max-w-[28px] bg-gradient-to-t from-cyan-500 to-emerald-400 rounded-t-md transition-all" style="height: ${pct}%"></div>
+                            <span class="text-[9px] text-slate-500">${lbl}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // History list
+            const container = document.getElementById('history-list');
+            if (historyList.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-cockpit-card border border-dashed border-slate-700 rounded-2xl p-8 text-center">
+                        <i data-lucide="battery" class="w-8 h-8 text-slate-600 mx-auto mb-2"></i>
+                        <p class="text-sm font-medium text-slate-300">Ainda sem carregamentos registados</p>
+                        <p class="text-xs text-slate-500 mt-1">Inicie e guarde o seu primeiro carregamento no separador Monitor.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = historyList.map(s => {
+                const d = new Date(s.date);
+                const dateStr = d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+                const tags = [];
+                if (s.ambientTemp !== null && s.ambientTemp !== undefined) tags.push(`Amb: ${s.ambientTemp}°C`);
+                if (s.batteryTemp !== null && s.batteryTemp !== undefined) tags.push(`Bat: ${s.batteryTemp}°C`);
+                if (s.kmDriven) tags.push(`${s.kmDriven} km`);
+
+                return `
+                    <div class="bg-cockpit-card border border-cockpit-border rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="text-xs font-semibold text-white flex items-center gap-1.5">
+                                    <span>${dateStr}</span>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-400 font-medium">${s.phase || 3}F • ${s.amperage}A</span>
+                                </div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+                                    <span>${s.initialSoC}%</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3 text-slate-500"></i>
+                                    <span class="text-emerald-400 font-semibold">${s.finalSoC}%</span>
+                                    <span class="mx-1">•</span>
+                                    <span>${fmtDuration(s.durationMs)}</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-bold text-emerald-400 tabular-nums">${fmtCurrency(s.cost)}</div>
+                                <div class="text-[11px] text-slate-400 tabular-nums">${fmtNum(s.grossKwh, 2)} kWh rede</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                            <span class="text-[10px] text-slate-400">${tags.length ? tags.join(' • ') : 'Sem notas adicionais'}</span>
+                            <button type="button" data-del-id="${s.id}" class="btn-del-history text-slate-500 hover:text-rose-400 p-1 transition" title="Eliminar registo">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+            container.querySelectorAll('.btn-del-history').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.delId;
+                    openConfirm('Eliminar Registo', 'Tem a certeza que quer apagar este carregamento?', () => {
+                        historyList = historyList.filter(x => x.id !== id);
+                        saveJSON(STORAGE_KEYS.HISTORY, historyList);
+                        renderHistory();
+                        showToast('Registo eliminado.');
+                    });
+                });
+            });
+        }
+
+        function exportCSV() {
+            if (!historyList.length) return showToast('Sem dados para exportar.');
+            const headers = ['Data', 'SoC Inicial (%)', 'SoC Final (%)', 'Fase', 'Amperagem (A)', 'Duracao', 'kWh Rede', 'kWh Util', 'Custo (EUR)', 'Temp Amb (C)', 'Temp Bat (C)', 'Km'];
+            const rows = historyList.map(s => [
+                new Date(s.date).toLocaleString('pt-PT'),
+                s.initialSoC,
+                s.finalSoC,
+                s.phase || 3,
+                s.amperage,
+                fmtDuration(s.durationMs),
+                Number(s.grossKwh).toFixed(2),
+                Number(s.netKwh || 0).toFixed(2),
+                Number(s.cost).toFixed(2),
+                s.ambientTemp ?? '',
+                s.batteryTemp ?? '',
+                s.kmDriven ?? ''
+            ]);
+            const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MG4_Historico_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exportado!');
+        }
+
+        function exportJSON() {
+            const payload = { settings, history: historyList, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MG4_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON exportado!');
+        }
+
+        function importJSON(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.history)) {
+                        historyList = data.history;
+                        saveJSON(STORAGE_KEYS.HISTORY, historyList);
+                    }
+                    if (data.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        saveJSON(STORAGE_KEYS.SETTINGS, settings);
+                    }
+                    renderHistory();
+                    showToast('Backup importado!');
+                } catch {
+                    showToast('Erro ao ler ficheiro JSON.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function populateSettingsForm() {
+            document.getElementById('set-battery-cap').value = settings.batteryCapacity;
+            document.getElementById('set-max-obc').value = settings.maxObcKw;
+            document.getElementById('set-default-phase').value = settings.defaultPhase;
+            document.getElementById('set-default-amp').value = settings.defaultAmperage;
+            document.getElementById('set-contracted-kva').value = settings.contractedKva;
+            document.getElementById('set-avg-consumption').value = settings.avgConsumptionKwh100;
+            document.getElementById('set-ac-loss').value = settings.acLossPct;
+            document.getElementById('label-set-ac-loss').textContent = settings.acLossPct;
+            document.getElementById('set-price-vazio').value = settings.priceVazio;
+            document.getElementById('set-price-fora').value = settings.priceFora;
+            document.getElementById('set-price-simples').value = settings.priceSimples;
+            updateTariffTypeUI(settings.tariffType);
+        }
+
+        function updateTariffTypeUI(type) {
+            document.querySelectorAll('.tariff-type-btn').forEach(btn => {
+                const active = btn.dataset.tariff === type;
+                btn.className = active
+                    ? 'tariff-type-btn py-2.5 rounded-xl text-xs font-semibold border border-cyan-500 bg-cyan-500/20 text-cyan-300'
+                    : 'tariff-type-btn py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/50 text-slate-300';
+            });
+            document.getElementById('set-bihoraria-wrap').classList.toggle('hidden', type !== 'bihoraria');
+            document.getElementById('set-simples-wrap').classList.toggle('hidden', type !== 'simples');
+        }
+
+        function saveSettings() {
+            const activeTariffBtn = document.querySelector('.tariff-type-btn.border-cyan-500');
+            settings = {
+                batteryCapacity: Number(document.getElementById('set-battery-cap').value) || 54.0,
+                maxObcKw: Number(document.getElementById('set-max-obc').value) || 11.0,
+                defaultPhase: Number(document.getElementById('set-default-phase').value) || 3,
+                defaultAmperage: Number(document.getElementById('set-default-amp').value) || 16,
+                contractedKva: Number(document.getElementById('set-contracted-kva').value) || 20.70,
+                avgConsumptionKwh100: Number(document.getElementById('set-avg-consumption').value) || 15.0,
+                acLossPct: Number(document.getElementById('set-ac-loss').value) || 9.0,
+                tariffType: activeTariffBtn ? activeTariffBtn.dataset.tariff : 'bihoraria',
+                priceVazio: Number(document.getElementById('set-price-vazio').value) || 0.12,
+                priceFora: Number(document.getElementById('set-price-fora').value) || 0.22,
+                priceSimples: Number(document.getElementById('set-price-simples').value) || 0.18
+            };
+            saveJSON(STORAGE_KEYS.SETTINGS, settings);
+            setPhaseButtons(settings.defaultPhase);
+            setAmperageButtons(settings.defaultAmperage);
+            showToast('Definições guardadas!');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            document.getElementById('input-initial-soc').addEventListener('input', updateSetupPreview);
+            document.getElementById('input-target-soc').addEventListener('input', updateSetupPreview);
+
+            document.querySelectorAll('.quick-soc-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('input-target-soc').value = btn.dataset.quickSoc;
+                    updateSetupPreview();
+                });
+            });
+
+            document.querySelectorAll('.phase-btn').forEach(btn => {
+                btn.addEventListener('click', () => setPhaseButtons(btn.dataset.phase));
+            });
+            document.querySelectorAll('.amp-btn').forEach(btn => {
+                btn.addEventListener('click', () => setAmperageButtons(btn.dataset.amp));
+            });
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', () => setTariffPeriodButtons(btn.dataset.period));
+            });
+
+            document.getElementById('set-ac-loss').addEventListener('input', (e) => {
+                document.getElementById('label-set-ac-loss').textContent = e.target.value;
+            });
+
+            document.getElementById('btn-start-charge').addEventListener('click', startCharge);
+            document.getElementById('btn-download-ics').addEventListener('click', downloadICS);
+            document.getElementById('btn-copy-eta').addEventListener('click', copyETA);
+            document.getElementById('btn-open-finish-modal').addEventListener('click', openFinishModal);
+            document.getElementById('btn-close-finish-modal').addEventListener('click', () => document.getElementById('modal-finish').classList.add('hidden'));
+            document.getElementById('btn-cancel-finish-modal').addEventListener('click', () => document.getElementById('modal-finish').classList.add('hidden'));
+            document.getElementById('btn-confirm-save-session').addEventListener('click', confirmSaveSession);
+
+            document.getElementById('btn-cancel-session').addEventListener('click', () => {
+                openConfirm('Cancelar Sessão', 'A sessão em curso será descartada sem guardar no histórico.', () => {
+                    localStorage.removeItem(STORAGE_KEYS.ACTIVE);
+                    activeSession = null;
+                    renderMonitorView();
+                    showToast('Sessão cancelada.');
+                });
+            });
+
+            document.getElementById('btn-clear-history').addEventListener('click', () => {
+                openConfirm('Limpar Histórico', 'Tem a certeza que deseja apagar todos os registos de carregamento?', () => {
+                    historyList = [];
+                    saveJSON(STORAGE_KEYS.HISTORY, historyList);
+                    renderHistory();
+                    showToast('Histórico limpo.');
+                });
+            });
+
+            document.getElementById('btn-confirm-no').addEventListener('click', () => {
+                document.getElementById('modal-confirm').classList.add('hidden');
+                confirmCallback = null;
+            });
+            document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+                document.getElementById('modal-confirm').classList.add('hidden');
+                if (confirmCallback) confirmCallback();
+                confirmCallback = null;
+            });
+
+            document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+            document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
+            });
+
+            document.querySelectorAll('.tariff-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => updateTariffTypeUI(btn.dataset.tariff));
+            });
+            document.getElementById('btn-save-settings').addEventListener('click', saveSettings);
+
+            setPhaseButtons(settings.defaultPhase || 3);
+            setAmperageButtons(settings.defaultAmperage || 16);
+            setTariffPeriodButtons('vazio');
+            renderMonitorView();
+        });
+    </script>
+
+<script>
+// === PWA Manifest (single-file) ===
+(function() {
+  const manifest = {"name": "MG4 ChargeTrack", "short_name": "MG4 Charge", "description": "Tracker de carregamento trifásico para MG4 EV 54 kWh LFP", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#090d16", "theme_color": "#090d16", "orientation": "portrait-primary", "icons": [{"src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23090d16%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%2218%22%20opacity%3D%220.35%22/%3E%0A%20%20%3Cpath%20d%3D%22M155%20270%20L230%20345%20L370%20175%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%2242%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}, {"src": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%23090d16%22/%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22180%22%20fill%3D%22none%22%20stroke%3D%22%2306b6d4%22%20stroke-width%3D%2218%22%20opacity%3D%220.35%22/%3E%0A%20%20%3Cpath%20d%3D%22M155%20270%20L230%20345%20L370%20175%22%20stroke%3D%22%2310b981%22%20stroke-width%3D%2242%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}]};
+  const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+})();
+</script>
+
+</body>
+</html>
