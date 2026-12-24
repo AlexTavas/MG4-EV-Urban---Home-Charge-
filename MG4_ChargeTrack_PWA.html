@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MG4 ChargeTrack">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MG4 ChargeTrack — Trifásico 16A</title>
+
+<!-- Ícone SVG embutido (usado também no manifest) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f17'/%3E%3Cpath d='M30 55 L45 70 L72 35' stroke='%2300d4aa' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='38' stroke='%2300d4aa' stroke-width='4' fill='none' opacity='0.35'/%3E%3C/svg%3E">
+
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f17'/%3E%3Cpath d='M30 55 L45 70 L72 35' stroke='%2300d4aa' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='38' stroke='%2300d4aa' stroke-width='4' fill='none' opacity='0.35'/%3E%3C/svg%3E">
+
+<style>
+  :root {
+    --bg: #0b0f17;
+    --card: #131a26;
+    --card2: #182232;
+    --border: #25334a;
+    --text: #e6edf7;
+    --muted: #8fa2bf;
+    --accent: #00d4aa;
+    --accent2: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    padding-bottom: 64px;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 16px;
+  }
+  h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+    background: rgba(0,212,170,0.14); color: var(--accent); border: 1px solid rgba(0,212,170,0.35);
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  }
+  .tab.active { background: var(--accent); color: #052019; border-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 0.95rem;
+  }
+  .progress-wrap {
+    width: 100%; height: 22px; background: var(--card2); border-radius: 999px;
+    overflow: hidden; border: 1px solid var(--border); margin: 10px 0;
+  }
+  .progress-bar {
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+  }
+  .kpi { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .kpi .lbl { font-size: 0.75rem; color: var(--muted); }
+  .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button.btn {
+    padding: 10px 14px; border-radius: 10px; border: none; font-weight: 600;
+    cursor: pointer; font-size: 0.9rem; background: var(--accent); color: #052019;
+  }
+  button.btn.secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  button.btn.warn { background: var(--warn); color: #1f1400; }
+  button.btn.danger { background: var(--danger); color: #fff; }
+  .chips { display: flex; gap: 6px; margin-top: 6px; }
+  .chip {
+    padding: 4px 10px; border-radius: 8px; background: var(--card2); border: 1px solid var(--border);
+    color: var(--text); font-size: 0.8rem; cursor: pointer;
+  }
+  .notice {
+    font-size: 0.84rem; padding: 10px 12px; border-radius: 10px;
+    background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd;
+    margin-top: 10px;
+  }
+  .notice.warn {
+    background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.35); color: #fde68a;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 16px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; background: var(--accent2); border-radius: 6px 6px 0 0; min-height: 4px; }
+  .bar-lbl { font-size: 0.7rem; color: var(--muted); }
+  ul.tips { margin: 0; padding-left: 18px; line-height: 1.6; color: var(--text); }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--accent);
+    padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; display: none; z-index: 99;
+  }
+  #installBtn {
+    display: none;
+    width: 100%;
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    color: #052019;
+    font-weight: 700;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <button id="installBtn">📲 Instalar MG4 ChargeTrack</button>
+
+  <header>
+    <h1>MG4 ChargeTrack <span class="badge">Trifásico 16A · 54 kWh LFP</span></h1>
+    <div id="kvaStatus" class="badge">20,70 kVA · ~9,7 kVA livres</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="live">Carregamento</button>
+    <button class="tab" data-tab="history">Histórico</button>
+    <button class="tab" data-tab="tips">Dicas LFP</button>
+    <button class="tab" data-tab="settings">Definições</button>
+  </div>
+
+  <!-- LIVE -->
+  <section id="live" class="panel active">
+    <div class="card">
+      <div class="grid3">
+        <div>
+          <label>% Inicial</label>
+          <input type="number" id="startSoc" min="0" max="99" value="20">
+        </div>
+        <div>
+          <label>% Alvo (Limite)</label>
+          <input type="number" id="targetSoc" min="5" max="100" value="80">
+          <div class="chips">
+            <span class="chip" onclick="setTarget(80)">80%</span>
+            <span class="chip" onclick="setTarget(90)">90%</span>
+            <span class="chip" onclick="setTarget(100)">100%</span>
+          </div>
+        </div>
+        <div>
+          <label>Hora de Início</label>
+          <input type="datetime-local" id="startTime">
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-top:10px;">
+        <div>
+          <label>Temp. Ambiente (°C)</label>
+          <input type="number" id="ambTemp" step="0.5" value="14">
+        </div>
+        <div>
+          <label>Temp. Bateria (°C)</label>
+          <input type="number" id="batTemp" step="0.5" value="16">
+        </div>
+        <div>
+          <label>Km Percorridos (opcional)</label>
+          <input type="number" id="kmDriven" min="0" placeholder="ex: 220">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="startSession()">Iniciar / Atualizar Sessão</button>
+        <button class="btn warn" onclick="downloadICS()">Criar Lembrete (.ics)</button>
+        <button class="btn secondary" onclick="copyEndTime()">Copiar Hora de Fim</button>
+        <button class="btn secondary" onclick="finishSession()">Guardar no Histórico</button>
+        <button class="btn danger" onclick="clearSession()">Limpar</button>
+      </div>
+
+      <div id="kvaNotice" class="notice">
+        Rede trifásica 3×230V a 16A (~11,0 kW brutos · OBC teto <span id="obcLbl">11,0</span> kW). Perdas AC→DC: <span id="lossLbl">9</span>%.
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Progresso Estimado</strong>
+        <span id="livePctText" style="font-weight:700;color:var(--accent);">0%</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="grid3">
+        <div class="kpi"><div class="lbl">Tempo Restante</div><div class="val" id="remTime">--</div></div>
+        <div class="kpi"><div class="lbl">Hora Prevista Fim</div><div class="val" id="endTime">--</div></div>
+        <div class="kpi"><div class="lbl">kWh Úteis / Tomada</div><div class="val" id="kwhEst">--</div></div>
+        <div class="kpi"><div class="lbl">Potência Útil</div><div class="val" id="powerEst">--</div></div>
+        <div class="kpi"><div class="lbl">Velocidade Carga</div><div class="val" id="speedEst">--</div></div>
+        <div class="kpi"><div class="lbl">Custo Estimado</div><div class="val" id="costEst">--</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="panel">
+    <div class="card">
+      <div class="grid3">
+        <div class="kpi"><div class="lbl">Total Sessões</div><div class="val" id="sumCount">0</div></div>
+        <div class="kpi"><div class="lbl">Total kWh (Tomada)</div><div class="val" id="sumKwh">0,0</div></div>
+        <div class="kpi"><div class="lbl">Gasto Total</div><div class="val" id="sumCost">0,00 €</div></div>
+      </div>
+      <div class="chart" id="chart"></div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="exportCSV()">Exportar CSV</button>
+        <button class="btn secondary" onclick="exportJSON()">Exportar JSON</button>
+        <button class="btn danger" onclick="clearHistory()">Apagar Histórico</button>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th><th>%</th><th>kWh</th><th>Tempo</th><th>Custo</th><th>Temp A/B</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips" class="panel">
+    <div class="card">
+      <h3>Otimização — MG4 EV Urban (54 kWh LFP) · Trifásico 16A</h3>
+      <ul class="tips">
+        <li><strong>Calibração LFP:</strong> Carrega até aos 100% periodicamente (ex.: 1x por semana ou antes de viagem longa) para o BMS calibrar o SoC; no dia a dia, o limite de 80%–90% ajuda a manter margem de travagem regenerativa.</li>
+        <li><strong>Bi-horário:</strong> Agenda o início no período de vazio para reduzir o custo por kWh sem comprometer o tempo total (11 kW trifásicos despacham ~60% da bateria em ~3h15).</li>
+        <li><strong>Temperatura ambiente e bateria:</strong> Em dias muito frios (&lt;5 °C), o carro pode gastar energia em aquecimento/balanceamento nos últimos pontos percentuais, atrasando ligeiramente o alarme.</li>
+        <li><strong>Margem de 20,70 kVA:</strong> Mesmo com ~11 kW no carregador, tens folga, mas evita ligar forno, placa de indução e secador em simultâneo no pico da carga.</li>
+        <li><strong>Fechar o browser:</strong> O cálculo baseia-se na hora de início guardada no <code>localStorage</code>; usa sempre o botão <em>Criar Lembrete (.ics)</em> para o alarme nativo tocar.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="panel">
+    <div class="card">
+      <h3>Tarifa e Parâmetros (Trifásico Fixo)</h3>
+      <div class="grid2">
+        <div>
+          <label>Tipo de Tarifa</label>
+          <select id="tariffType" onchange="saveSettings()">
+            <option value="dual">Bi-horária (Vazio / Fora de Vazio)</option>
+            <option value="simple">Simples (Preço Fixo)</option>
+          </select>
+        </div>
+        <div>
+          <label>Potência Contratada (kVA)</label>
+          <input type="number" id="contractedKva" step="0.05" value="20.70" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Preço Vazio (€/kWh)</label>
+          <input type="number" id="priceOffPeak" step="0.001" value="0.120" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Preço Fora de Vazio / Simples (€/kWh)</label>
+          <input type="number" id="pricePeak" step="0.001" value="0.220" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Hora Início Vazio (HH:MM)</label>
+          <input type="time" id="offPeakStart" value="22:00" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Hora Fim Vazio (HH:MM)</label>
+          <input type="time" id="offPeakEnd" value="07:00" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Teto OBC do Carro (kW)</label>
+          <input type="number" id="obcMaxKw" step="0.5" value="11.0" onchange="saveSettings()">
+        </div>
+        <div>
+          <label>Perdas AC→DC (%)</label>
+          <input type="number" id="lossPct" min="0" max="25" step="0.5" value="9" onchange="saveSettings()">
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== PWA MANIFEST (embutido) ==========
+const manifest = {
+  name: "MG4 ChargeTrack",
+  short_name: "MG4 Charge",
+  description: "Tracker de carregamento trifásico 16A para MG4 EV 54 kWh LFP",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0b0f17",
+  theme_color: "#0b0f17",
+  orientation: "portrait-primary",
+  icons: [
+    {
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f17'/%3E%3Cpath d='M30 55 L45 70 L72 35' stroke='%2300d4aa' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='38' stroke='%2300d4aa' stroke-width='4' fill='none' opacity='0.35'/%3E%3C/svg%3E",
+      sizes: "any",
+      type: "image/svg+xml",
+      purpose: "any maskable"
+    }
+  ]
+};
+
+const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+const manifestURL = URL.createObjectURL(manifestBlob);
+const link = document.createElement("link");
+link.rel = "manifest";
+link.href = manifestURL;
+document.head.appendChild(link);
+
+// Botão de instalação
+let deferredPrompt;
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = "block";
+});
+
+installBtn.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === "accepted") {
+    installBtn.style.display = "none";
+  }
+  deferredPrompt = null;
+});
+
+window.addEventListener("appinstalled", () => {
+  installBtn.style.display = "none";
+  showToast("App instalada com sucesso!");
+});
+
+// ========== APP ORIGINAL ==========
+const BATTERY_KWH = 54;
+const GROSS_3P_16A_KW = 11.04;
+const KEY_SETTINGS = 'mg4_ct_settings_v1';
+const KEY_SESSION = 'mg4_ct_session_v1';
+const KEY_HISTORY = 'mg4_ct_history_v1';
+
+const defaultSettings = {
+  tariffType: 'dual',
+  contractedKva: 20.70,
+  priceOffPeak: 0.120,
+  pricePeak: 0.220,
+  offPeakStart: '22:00',
+  offPeakEnd: '07:00',
+  obcMaxKw: 11.0,
+  lossPct: 9
+};
+
+function loadSettings() {
+  try { return { ...defaultSettings, ...JSON.parse(localStorage.getItem(KEY_SETTINGS) || '{}') }; }
+  catch { return { ...defaultSettings }; }
+}
+
+function applySettingsToUI() {
+  const s = loadSettings();
+  tariffType.value = s.tariffType;
+  contractedKva.value = s.contractedKva;
+  priceOffPeak.value = s.priceOffPeak;
+  pricePeak.value = s.pricePeak;
+  offPeakStart.value = s.offPeakStart;
+  offPeakEnd.value = s.offPeakEnd;
+  obcMaxKw.value = s.obcMaxKw;
+  lossPct.value = s.lossPct;
+  obcLbl.textContent = Number(s.obcMaxKw).toFixed(1);
+  lossLbl.textContent = s.lossPct;
+  const free = (Number(s.contractedKva) - GROSS_3P_16A_KW).toFixed(2);
+  kvaStatus.textContent = `${Number(s.contractedKva).toFixed(2)} kVA · ~${free} kVA livres`;
+}
+
+function saveSettings() {
+  const s = {
+    tariffType: tariffType.value,
+    contractedKva: Number(contractedKva.value) || 20.7,
+    priceOffPeak: Number(priceOffPeak.value) || 0.12,
+    pricePeak: Number(pricePeak.value) || 0.22,
+    offPeakStart: offPeakStart.value || '22:00',
+    offPeakEnd: offPeakEnd.value || '07:00',
+    obcMaxKw: Number(obcMaxKw.value) || 11.0,
+    lossPct: Number(lossPct.value) || 9
+  };
+  localStorage.setItem(KEY_SETTINGS, JSON.stringify(s));
+  applySettingsToUI();
+  computeLive();
+  showToast('Definições guardadas');
+}
+
+function setTarget(val) { targetSoc.value = val; computeLive(); }
+
+function isOffPeak(date, s) {
+  if (s.tariffType === 'simple') return false;
+  const cur = date.getHours() * 60 + date.getMinutes();
+  const [sh, sm] = s.offPeakStart.split(':').map(Number);
+  const [eh, em] = s.offPeakEnd.split(':').map(Number);
+  const start = sh * 60 + sm, end = eh * 60 + em;
+  return start <= end ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
+}
+
+function estimatePrice(date, s) {
+  return isOffPeak(date, s) ? s.priceOffPeak : s.pricePeak;
+}
+
+function computeMetrics(startSocVal, targetSocVal, startDate, s) {
+  const deltaPct = Math.max(0, targetSocVal - startSocVal);
+  const usefulKwh = (deltaPct / 100) * BATTERY_KWH;
+  const eff = Math.max(0.5, 1 - s.lossPct / 100);
+  const gridKw = Math.min(GROSS_3P_16A_KW, s.obcMaxKw);
+  const usefulKw = gridKw * eff;
+  const hours = usefulKw > 0 ? usefulKwh / usefulKw : 0;
+  const wallKwh = usefulKwh / eff;
+  const endDate = new Date(startDate.getTime() + hours * 3600000);
+  const midDate = new Date(startDate.getTime() + hours * 1800000);
+  const price = estimatePrice(midDate, s);
+  const cost = wallKwh * price;
+  const speedPctPerHour = hours > 0 ? deltaPct / hours : 0;
+  return { deltaPct, usefulKwh, wallKwh, usefulKw, hours, endDate, cost, speedPctPerHour };
+}
+
+function startSession() {
+  const startVal = Number(startSoc.value);
+  const targetVal = Number(targetSoc.value);
+  const startDate = startTime.value ? new Date(startTime.value) : new Date();
+  const session = {
+    startSoc: startVal,
+    targetSoc: targetVal,
+    startIso: startDate.toISOString(),
+    ambTemp: Number(ambTemp.value),
+    batTemp: Number(batTemp.value),
+    kmDriven: kmDriven.value ? Number(kmDriven.value) : null
+  };
+  localStorage.setItem(KEY_SESSION, JSON.stringify(session));
+  computeLive();
+  showToast('Sessão guardada no dispositivo');
+}
+
+function clearSession() {
+  localStorage.removeItem(KEY_SESSION);
+  progressBar.style.width = '0%';
+  livePctText.textContent = '0%';
+  remTime.textContent = endTime.textContent = kwhEst.textContent = powerEst.textContent = speedEst.textContent = costEst.textContent = '--';
+  showToast('Sessão limpa');
+}
+
+function formatDuration(hours) {
+  const totalMin = Math.max(0, Math.round(hours * 60));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+function computeLive() {
+  const s = loadSettings();
+  const raw = localStorage.getItem(KEY_SESSION);
+  const startVal = Number(startSoc.value);
+  const targetVal = Number(targetSoc.value);
+  const startDate = raw ? new Date(JSON.parse(raw).startIso) : (startTime.value ? new Date(startTime.value) : new Date());
+  const m = computeMetrics(startVal, targetVal, startDate, s);
+
+  const now = new Date();
+  const elapsedH = Math.max(0, (now - startDate) / 3600000);
+  const currentSoc = Math.min(targetVal, startVal + elapsedH * m.speedPctPerHour);
+  const progress = m.deltaPct > 0 ? Math.min(100, Math.max(0, ((currentSoc - startVal) / m.deltaPct) * 100)) : 0;
+  const remH = Math.max(0, m.hours - elapsedH);
+
+  progressBar.style.width = `${progress.toFixed(1)}%`;
+  livePctText.textContent = `${currentSoc.toFixed(1)}% → ${targetVal}%`;
+  remTime.textContent = raw ? formatDuration(remH) : formatDuration(m.hours);
+  endTime.textContent = m.endDate.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  kwhEst.textContent = `${m.usefulKwh.toFixed(1)} / ${m.wallKwh.toFixed(1)}`;
+  powerEst.textContent = `${m.usefulKw.toFixed(2)} kW`;
+  speedEst.textContent = `${m.speedPctPerHour.toFixed(1)} %/h`;
+  costEst.textContent = `${m.cost.toFixed(2)} €`;
+  return m;
+}
+
+function copyEndTime() {
+  const m = computeLive();
+  const txt = m.endDate.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  navigator.clipboard?.writeText(txt);
+  showToast(`Hora de fim copiada: ${txt}`);
+}
+
+function downloadICS() {
+  const m = computeLive();
+  const dt = m.endDate;
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${dt.getUTCFullYear()}${pad(dt.getUTCMonth()+1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//MG4 ChargeTrack//PT',
+    'BEGIN:VEVENT',
+    `UID:mg4-${Date.now()}@chargetrack`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${stamp}`,
+    `DTEND:${stamp}`,
+    `SUMMARY:MG4 EV — Alvo ${targetSoc.value}% atingido`,
+    'DESCRIPTION:Verificar carregamento trifásico 16A no Feyree.',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:MG4 ChargeTrack',
+    'TRIGGER:-PT0M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mg4-carregamento.ics';
+  a.click();
+  showToast('Lembrete .ics transferido');
+}
+
+function finishSession() {
+  const s = loadSettings();
+  const startDate = startTime.value ? new Date(startTime.value) : new Date();
+  const m = computeMetrics(Number(startSoc.value), Number(targetSoc.value), startDate, s);
+  const hist = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+  hist.unshift({
+    id: Date.now(),
+    date: startDate.toISOString(),
+    soc: `${startSoc.value}%→${targetSoc.value}%`,
+    kwh: Number(m.wallKwh.toFixed(2)),
+    duration: formatDuration(m.hours),
+    cost: Number(m.cost.toFixed(2)),
+    temps: `${ambTemp.value}°/${batTemp.value}°`
+  });
+  localStorage.setItem(KEY_HISTORY, JSON.stringify(hist));
+  renderHistory();
+  showToast('Carregamento guardado no histórico');
+}
+
+function renderHistory() {
+  const hist = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+  sumCount.textContent = hist.length;
+  sumKwh.textContent = hist.reduce((a, b) => a + b.kwh, 0).toFixed(1);
+  sumCost.textContent = `${hist.reduce((a, b) => a + b.cost, 0).toFixed(2)} €`;
+
+  historyBody.innerHTML = hist.map(item => `
+    <tr>
+      <td>${new Date(item.date).toLocaleDateString('pt-PT')}</td>
+      <td>${item.soc}</td>
+      <td>${item.kwh.toFixed(1)}</td>
+      <td>${item.duration}</td>
+      <td>${item.cost.toFixed(2)} €</td>
+      <td>${item.temps}</td>
+      <td><button class="chip" onclick="delItem(${item.id})">✕</button></td>
+    </tr>
+  `).join('');
+
+  const recent = hist.slice(0, 7).reverse();
+  const maxKwh = Math.max(1, ...recent.map(r => r.kwh));
+  chart.innerHTML = recent.map(r => {
+    const h = Math.max(8, (r.kwh / maxKwh) * 90);
+    const d = new Date(r.date).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
+    return `<div class="bar-col"><div class="bar" style="height:${h}px" title="${r.kwh} kWh"></div><div class="bar-lbl">${d}</div></div>`;
+  }).join('');
+}
+
+function delItem(id) {
+  const hist = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]').filter(x => x.id !== id);
+  localStorage.setItem(KEY_HISTORY, JSON.stringify(hist));
+  renderHistory();
+}
+
+function clearHistory() {
+  localStorage.removeItem(KEY_HISTORY);
+  renderHistory();
+  showToast('Histórico apagado');
+}
+
+function exportJSON() {
+  const blob = new Blob([localStorage.getItem(KEY_HISTORY) || '[]'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mg4-historico.json';
+  a.click();
+}
+
+function exportCSV() {
+  const hist = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+  const rows = [
+    'data,soc,kwh,duracao,custo_eur,temps',
+    ...hist.map(r => `${r.date},${r.soc},${r.kwh},${r.duration},${r.cost},${r.temps}`)
+  ];
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mg4-historico.csv';
+  a.click();
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  clearTimeout(window._t);
+  window._t = setTimeout(() => toast.style.display = 'none', 2400);
+}
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Init
+const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+startTime.value = nowLocal;
+const savedSess = localStorage.getItem(KEY_SESSION);
+if (savedSess) {
+  const sd = JSON.parse(savedSess);
+  startSoc.value = sd.startSoc;
+  targetSoc.value = sd.targetSoc;
+  startTime.value = new Date(new Date(sd.startIso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  if (sd.ambTemp != null) ambTemp.value = sd.ambTemp;
+  if (sd.batTemp != null) batTemp.value = sd.batTemp;
+  if (sd.kmDriven != null) kmDriven.value = sd.kmDriven;
+}
+applySettingsToUI();
+renderHistory();
+computeLive();
+setInterval(computeLive, 15000);
+</script>
+</body>
+</html>
